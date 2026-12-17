@@ -156,7 +156,7 @@
     <div class="p-4 border-t border-omni-800 text-xs text-omni-200 space-y-2">
       <div class="flex items-center gap-2">
         <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-        <span id="syncStatusText">クラウド接続中...</span>
+        <span id="syncStatusText">スプレッドシート接続中...</span>
       </div>
       <button onclick="openPublicShareModal()" class="admin-only w-full py-2 px-3 rounded-xl bg-omni-800 hover:bg-omni-700 text-limeaccent-400 font-bold text-xs flex items-center justify-center gap-1.5 transition-all border border-omni-700">
         <i class="fa-solid fa-qrcode"></i>
@@ -171,12 +171,18 @@
       <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-limeaccent-400 to-omni-500 flex items-center justify-center">
         <i class="fa-solid fa-table-cells text-omni-900 text-sm"></i>
       </div>
-      <span class="font-extrabold text-base tracking-tight">SoftCourt</span>
+      <div>
+        <span class="font-extrabold text-base tracking-tight leading-none block">SoftCourt</span>
+        <span id="mobileSyncStatusText" class="text-[9px] text-omni-200 font-semibold leading-none block mt-0.5">同期確認中...</span>
+      </div>
     </div>
     <div class="flex items-center gap-1.5">
-      <select id="mobileTournamentSelect" class="bg-omni-800 border border-omni-700 text-white text-xs rounded-lg px-2 py-1.5 max-w-[155px] truncate focus:outline-none">
+      <select id="mobileTournamentSelect" class="bg-omni-800 border border-omni-700 text-white text-xs rounded-lg px-2 py-1.5 max-w-[140px] truncate focus:outline-none">
         <option value="">読み込み中...</option>
       </select>
+      <button onclick="refreshLiveData()" class="px-2 py-1.5 rounded-lg bg-omni-800 hover:bg-omni-700 text-limeaccent-400 text-xs font-extrabold border border-omni-700" title="最新に更新">
+        <i class="fa-solid fa-arrows-rotate"></i>
+      </button>
       <button onclick="openPublicShareModal()" class="admin-only px-2.5 py-1.5 rounded-lg bg-limeaccent-400 text-omni-950 text-xs font-extrabold" title="公開・共有">
         <i class="fa-solid fa-share-nodes"></i>
       </button>
@@ -188,12 +194,12 @@
     <!-- 観客・選手向け閲覧専用モード通知バナー -->
     <div id="publicModeBanner" class="hidden bg-gradient-to-r from-indigo-900 via-omni-900 to-teal-900 text-white px-4 sm:px-6 lg:px-8 py-2.5 border-b border-omni-700">
       <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 flex-wrap text-xs">
-        <div class="flex items-center gap-2 font-bold">
+        <div class="flex items-center gap-2 font-bold flex-wrap">
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold animate-pulse">
             <span class="w-1.5 h-1.5 rounded-full bg-white"></span> LIVE速報
           </span>
           <span>選手・保護者・観客向け 閲覧専用ページ</span>
-          <span id="publicLastUpdatedText" class="text-[11px] text-omni-200 font-normal hidden sm:inline"></span>
+          <span id="publicLastUpdatedText" class="text-[11px] text-limeaccent-400 font-semibold"></span>
         </div>
         <div class="flex items-center gap-2">
           <button id="publicRefreshBtn" onclick="refreshLiveData()" class="px-3 py-1 rounded-lg bg-limeaccent-400 hover:bg-limeaccent-500 text-omni-950 font-extrabold transition-all">
@@ -219,6 +225,9 @@
           <h1 id="headerTournamentName" class="text-lg sm:text-xl font-extrabold text-slatepro-900 truncate">読み込み中...</h1>
         </div>
         <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <button onclick="refreshLiveData()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all" title="スプレッドシートから最新結果を取得">
+            <i class="fa-solid fa-arrows-rotate"></i> 最新同期
+          </button>
           <button onclick="openPublicShareModal()" class="admin-only inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-extrabold transition-all">
             <i class="fa-solid fa-qrcode"></i> ドロー・結果を公開
           </button>
@@ -802,18 +811,18 @@
                 <h2 class="text-lg font-extrabold text-slatepro-900">外部配信の同期先設定 ＆ 本番用HTML書き出し</h2>
               </div>
               <p class="text-xs text-slate-500 mt-1">
-                本部のPCで読み取ったスコアを観客のスマホ（<code class="bg-slate-100 px-1 rounded">?view=public</code>）へ配信します。<strong>Firebase不要の「Googleスプレッドシート連携」</strong>が最も簡単でおすすめです。
+                本部のPCで読み取ったスコアを観客のスマホ（<code class="bg-slate-100 px-1 rounded">?view=public</code>）へ配信します。ご指定のGoogle Apps ScriptデプロイURLは埋め込み済みです。
               </p>
             </div>
-            <span id="cloudConfigStatusBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 self-start sm:self-center">
-              未設定（ブラウザ保存モード）
+            <span id="cloudConfigStatusBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-omni-100 text-omni-800 self-start sm:self-center">
+              確認中...
             </span>
           </div>
 
           <!-- 同期方式 切替タブ -->
           <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
             <button id="backendTabGas" type="button" onclick="switchBackendTab('gas')" class="px-3.5 py-1.5 rounded-lg bg-white text-omni-800 shadow-sm transition-all">
-              <i class="fa-solid fa-table text-omni-600 mr-1"></i> Googleスプレッドシート連携（Firebase不要・おすすめ）
+              <i class="fa-solid fa-table text-omni-600 mr-1"></i> Googleスプレッドシート連携（Firebase不要・設定済）
             </button>
             <button id="backendTabFirebase" type="button" onclick="switchBackendTab('firebase')" class="px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slatepro-900 transition-all">
               <i class="fa-solid fa-fire text-amber-500 mr-1"></i> Firebase連携
@@ -825,52 +834,58 @@
             <div class="lg:col-span-7 space-y-3">
               <div class="rounded-xl bg-omni-50 border border-omni-200 p-3 space-y-2">
                 <div class="flex items-center justify-between flex-wrap gap-2">
-                  <span class="font-extrabold text-omni-950">ステップ1: スプレッドシートに貼るスクリプト（Code.gs）をコピー</span>
+                  <span class="font-extrabold text-omni-950">ステップ1: 最新・高速版 Apps Script（Code.gs）</span>
                   <button type="button" onclick="copyGasScriptCode()" class="px-3 py-1.5 rounded-lg bg-omni-700 hover:bg-omni-800 text-white font-extrabold text-[11px] flex items-center gap-1">
                     <i class="fa-regular fa-copy"></i> GASコードをコピー
                   </button>
                 </div>
                 <p class="text-[11px] text-omni-900/80 leading-relaxed">
-                  新しいGoogleスプレッドシートを開き、メニュー<strong>「拡張機能」＞「Apps Script」</strong>へ下のコードを貼り付けて保存 → 右上<strong>「デプロイ」＞「新しいデプロイ」＞種類「ウェブアプリ」・アクセス「全員」</strong>で発行されたURLを下に貼り付けます。
+                  スプレッドシートの<strong>「拡張機能」＞「Apps Script」</strong>に貼り付け後、<strong>「デプロイ」＞「デプロイを管理」＞ 鉛筆アイコン ＞ バージョン「新バージョン」・アクセス「全員」</strong>で更新してください。
                 </p>
               </div>
 
               <div>
                 <label class="block font-extrabold text-slatepro-900 mb-1">
-                  ステップ2: 発行された GAS ウェブアプリURL（<code class="text-omni-700">https://script.google.com/macros/s/.../exec</code>）
+                  ステップ2: 組み込み済み GAS ウェブアプリURL（デプロイID反映済）
                 </label>
                 <input id="gasEndpointInput" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-[11px] bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-omni-500" />
               </div>
 
               <div>
                 <label class="block font-extrabold text-slatepro-900 mb-1">
-                  （任意）Gemini API キー（外部サーバー上でAIスコアシート読取を使う場合）
+                  （任意）Gemini API キー（この端末のブラウザ内のみに保存・GitHubへは非公開）
                 </label>
-                <input id="geminiApiKeyInputGas" type="password" placeholder="AIzaSy...（空欄でも手動入力・ドロー配信はすべて動作します）" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-[11px] bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-omni-500" />
+                <input id="geminiApiKeyInputGas" type="password" placeholder="AIzaSy...（公開HTMLへ埋め込む際は空欄にしてください）" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-[11px] bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-omni-500" />
               </div>
 
               <div class="flex flex-wrap items-center gap-2 pt-1">
                 <button type="button" onclick="saveGasConfigFromUI()" class="px-4 py-2.5 rounded-xl bg-omni-600 hover:bg-omni-700 text-white font-extrabold shadow-sm flex items-center gap-1.5">
-                  <i class="fa-solid fa-plug-circle-check"></i> スプレッドシート連携を保存・接続
+                  <i class="fa-solid fa-plug-circle-check"></i> URL・キーを保存して再接続
+                </button>
+                <button type="button" onclick="testGasConnection()" class="px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold shadow-sm flex items-center gap-1.5">
+                  <i class="fa-solid fa-stethoscope"></i> 接続テスト(読込)
+                </button>
+                <button type="button" onclick="pushAllLocalToGas()" class="px-3.5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold shadow-sm flex items-center gap-1.5">
+                  <i class="fa-solid fa-cloud-arrow-up"></i> 全データをシートへ強制送信
                 </button>
                 <button type="button" onclick="exportConfiguredAppHtml()" class="px-4 py-2.5 rounded-xl bg-slatepro-900 hover:bg-slatepro-800 text-white font-extrabold shadow-sm flex items-center gap-1.5">
                   <i class="fa-solid fa-file-code"></i> 本番用 index.html をダウンロード
                 </button>
                 <button type="button" onclick="clearCloudConfig()" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 font-bold">
-                  連携解除
+                  保存キー解除
                 </button>
               </div>
+              <div id="gasDiagnosticBox" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] font-mono text-slate-700 whitespace-pre-wrap"></div>
             </div>
 
             <div class="lg:col-span-5 bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2.5 text-[11px] text-slate-700 leading-relaxed">
               <div class="font-extrabold text-slatepro-900 text-xs flex items-center gap-1.5">
-                <i class="fa-solid fa-shield-halved text-omni-600"></i> Googleスプレッドシート連携のメリット
+                <i class="fa-solid fa-shield-halved text-omni-600"></i> スマホ同期の安定化ポイント
               </div>
               <ul class="list-disc list-inside space-y-1 text-slate-600">
-                <li><strong>Firebase不要・完全無料</strong>（Googleアカウントだけで完結）</li>
-                <li>スプレッドシート自体がそのまま大会データのバックアップになる</li>
-                <li>観客のスマホ画面（<code class="bg-white px-1 border rounded">?view=public</code>）は15秒ごとに自動更新＆「最新に更新」ボタン対応</li>
-                <li>書き出した <code class="bg-white px-1 border rounded">index.html</code> は <strong>Netlify Drop / GitHub Pages / 学校HP</strong> に置くだけで公開完了</li>
+                <li><strong>画像データの自動除外</strong>：スプレッドシートの1セル上限（50,000文字）による保存エラーを防ぐため、送信時はスコアシート画像を自動除外し文字データだけを高速保存します</li>
+                <li><strong>8秒ごとの自動更新</strong>：スマホ画面（<code class="bg-white px-1 border rounded">?view=public</code>）は8秒おき＆画面復帰時にキャッシュなしで最新結果を取得します</li>
+                <li><strong>GitHub公開時の注意</strong>：「本番用 <code class="bg-white px-1 border rounded">index.html</code> をダウンロード」時は Gemini API キー欄を空欄のまま書き出してください</li>
               </ul>
             </div>
           </div>
@@ -1056,10 +1071,10 @@
             <div class="font-extrabold text-indigo-950 text-sm flex items-center gap-1.5">
               <i class="fa-solid fa-qrcode text-indigo-600"></i> 方法① リアルタイム公開URL ＆ 会場掲示用QRコード
             </div>
-            <span id="publicModalCloudBadge" class="px-2 py-0.5 rounded-full bg-omni-100 text-omni-800 text-[10px] font-extrabold">クラウド同期対応</span>
+            <span id="publicModalCloudBadge" class="px-2 py-0.5 rounded-full bg-omni-100 text-omni-800 text-[10px] font-extrabold">スプレッドシート自動同期</span>
           </div>
           <p class="text-[11px] text-slate-600 leading-relaxed">
-            編集・AI読取ボタンを隠した<strong>「選手・保護者向けの閲覧専用URL」</strong>です。LINEグループへの共有や、QRコードを印刷して大会本部に掲示すると、スマホからリアルタイムでドローと速報を確認できます。
+            編集・AI読取ボタンを隠した<strong>「選手・保護者向けの閲覧専用URL」</strong>です。LINEグループへの共有や、QRコードを印刷して大会本部に掲示すると、スマホからリアルタイム（8秒自動更新）でドローと速報を確認できます。
           </p>
 
           <div class="flex flex-col sm:flex-row items-center gap-4 bg-white p-3.5 rounded-xl border border-indigo-100">
@@ -1108,11 +1123,11 @@
           </div>
         </div>
 
-        <!-- インターネット公開の3ステップ解説 -->
+        <!-- インターネット公開の解説 -->
         <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-1.5 text-[11px] text-slate-600">
-          <div class="font-extrabold text-slatepro-900">💡 Firebaseなしで誰でも見られるようにする2つの方法</div>
-          <div><strong>A. リアルタイム配信（Googleスプレッドシート連携）</strong>：「大会設定・公開設定」でGAS URLを設定→「本番用 <code class="bg-white px-1 border rounded">index.html</code>」を書き出して <strong>Netlify Drop / GitHub Pages</strong> に配置。</div>
-          <div><strong>B. 一番手軽な静的公開（設定一切不要）</strong>：上の<strong>方法②「公開用HTMLファイルをダウンロード」</strong>を押し、試合が進むたびに Netlify Drop へドラッグ＆ドロップで上書き公開。</div>
+          <div class="font-extrabold text-slatepro-900">💡 スマホで更新されない時のチェックポイント</div>
+          <div>1. GitHub Pages の <code class="bg-white px-1 border rounded">index.html</code> がこの最新版（デプロイID埋め込み済み）で上書きされているか確認。</div>
+          <div>2. GASのデプロイ設定で「アクセスできるユーザー」が<strong>「全員」</strong>になっているか確認。</div>
         </div>
       </div>
     </div>
@@ -1562,7 +1577,7 @@
 
     // ==================== 外部サーバー公開用 クラウド＆AI設定エリア ====================
     // === [CLOUD_CONFIG_START] ===
-    const DEFAULT_GAS_ENDPOINT_URL = "";
+    const DEFAULT_GAS_ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbz2k5kPQuW6N95IQZg6AugozQD9DP0WKlkoyh7-6WR_HVAbrm6yANHnhAsTjIGK6cLI/exec";
     const DEFAULT_FIREBASE_CONFIG = null;
     const DEFAULT_GEMINI_API_KEY = "";
     // === [CLOUD_CONFIG_END] ===
@@ -1612,119 +1627,126 @@
       return "";
     }
 
-    // Google Apps Script (Code.gs) 用の完全ソースコード（1レコード1行方式・セル文字数制限回避）
-    const GAS_SERVER_TEMPLATE = `// SoftCourt リアルタイム公開用 Google Apps Script (Code.gs)
-// 1. 新しいGoogleスプレッドシートを開き「拡張機能」>「Apps Script」に貼り付けて保存
-// 2. 「デプロイ」>「新しいデプロイ」> 種類「ウェブアプリ」・実行ユーザー「自分」・アクセス「全員」でデプロイ
-// 3. 発行されたURLを SoftCourt の設定画面へ貼り付けてください
-
-function getOrCreateSheet_(name) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sh = ss.getSheetByName(name);
-  if (!sh) {
-    sh = ss.insertSheet(name);
-    sh.appendRow(['id', 'json', 'updatedAt']);
-  }
-  return sh;
-}
-
-function readAllRows_(sheetName) {
-  var sh = getOrCreateSheet_(sheetName);
-  var lastRow = sh.getLastRow();
-  if (lastRow < 2) return [];
-  var vals = sh.getRange(2, 1, lastRow - 1, 2).getValues();
-  var list = [];
-  for (var i = 0; i < vals.length; i++) {
-    if (vals[i][0] && vals[i][1]) {
-      try { list.push(JSON.parse(vals[i][1])); } catch (e) {}
-    }
-  }
-  return list;
-}
-
-function upsertRows_(sheetName, items) {
-  var sh = getOrCreateSheet_(sheetName);
-  var lastRow = sh.getLastRow();
-  var existingIds = {};
-  if (lastRow >= 2) {
-    var ids = sh.getRange(2, 1, lastRow - 1, 1).getValues();
-    for (var i = 0; i < ids.length; i++) {
-      if (ids[i][0]) existingIds[String(ids[i][0])] = i + 2;
-    }
-  }
-  var now = new Date().toISOString();
-  var toAppend = [];
-  for (var j = 0; j < items.length; j++) {
-    var obj = items[j];
-    if (!obj || !obj.id) continue;
-    var idStr = String(obj.id);
-    var jsonStr = JSON.stringify(obj);
-    if (existingIds[idStr]) {
-      sh.getRange(existingIds[idStr], 2, 1, 2).setValues([[jsonStr, now]]);
-    } else {
-      toAppend.push([idStr, jsonStr, now]);
-    }
-  }
-  if (toAppend.length > 0) {
-    sh.getRange(sh.getLastRow() + 1, 1, toAppend.length, 3).setValues(toAppend);
-  }
-}
-
-function deleteByIds_(sheetName, idSet) {
-  var sh = getOrCreateSheet_(sheetName);
-  var lastRow = sh.getLastRow();
-  if (lastRow < 2) return;
-  var ids = sh.getRange(2, 1, lastRow - 1, 1).getValues();
-  for (var i = ids.length - 1; i >= 0; i--) {
-    if (idSet[String(ids[i][0])]) {
-      sh.deleteRow(i + 2);
-    }
-  }
-}
-
-function doGet(e) {
-  var data = {
-    ok: true,
-    tournaments: readAllRows_('tournaments'),
-    matches: readAllRows_('matches'),
-    updatedAt: new Date().toISOString()
-  };
-  return ContentService.createTextOutput(JSON.stringify(data))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  var lock = LockService.getScriptLock();
-  lock.waitLock(15000);
-  try {
-    var body = JSON.parse(e.postData.contents);
-    var action = body.action;
-    if (action === 'saveTournament' && body.tournament) {
-      upsertRows_('tournaments', [body.tournament]);
-    } else if (action === 'deleteTournament' && body.tournamentId) {
-      var delT = {}; delT[String(body.tournamentId)] = true;
-      deleteByIds_('tournaments', delT);
-      var allM = readAllRows_('matches');
-      var delM = {};
-      for (var i = 0; i < allM.length; i++) {
-        if (allM[i].tournamentId === body.tournamentId) delM[String(allM[i].id)] = true;
-      }
-      deleteByIds_('matches', delM);
-    } else if (action === 'saveMatches' && body.matches) {
-      upsertRows_('matches', body.matches);
-    } else if (action === 'deleteMatch' && body.matchId) {
-      var dm = {}; dm[String(body.matchId)] = true;
-      deleteByIds_('matches', dm);
-    }
-    return ContentService.createTextOutput(JSON.stringify({ ok: true }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } finally {
-    lock.releaseLock();
-  }
-}`;
+    // Google Apps Script (Code.gs) 用の高速一括更新ソースコード（1レコード1行方式・セル上限安全ガード付き）
+    const GAS_SERVER_TEMPLATE = [
+      '// SoftCourt リアルタイム公開用 Google Apps Script (Code.gs) 高速・安定版',
+      '// 1. 新しいGoogleスプレッドシートを開き「拡張機能」>「Apps Script」に貼り付けて保存',
+      '// 2. 「デプロイ」>「デプロイを管理」> 鉛筆アイコン > バージョン「新バージョン」・アクセス「全員」で更新',
+      '',
+      'function getOrCreateSheet_(name) {',
+      '  var ss = SpreadsheetApp.getActiveSpreadsheet();',
+      '  var sh = ss.getSheetByName(name);',
+      '  if (!sh) {',
+      '    sh = ss.insertSheet(name);',
+      '    sh.appendRow(["id", "json", "updatedAt"]);',
+      '  }',
+      '  return sh;',
+      '}',
+      '',
+      'function readAllRows_(sheetName) {',
+      '  var sh = getOrCreateSheet_(sheetName);',
+      '  var lastRow = sh.getLastRow();',
+      '  if (lastRow < 2) return [];',
+      '  var vals = sh.getRange(2, 1, lastRow - 1, 2).getValues();',
+      '  var list = [];',
+      '  for (var i = 0; i < vals.length; i++) {',
+      '    if (vals[i][0] && vals[i][1]) {',
+      '      try { list.push(JSON.parse(vals[i][1])); } catch (e) {}',
+      '    }',
+      '  }',
+      '  return list;',
+      '}',
+      '',
+      'function upsertRows_(sheetName, items) {',
+      '  var sh = getOrCreateSheet_(sheetName);',
+      '  var lastRow = sh.getLastRow();',
+      '  var rows = lastRow >= 2 ? sh.getRange(2, 1, lastRow - 1, 3).getValues() : [];',
+      '  var rowIndexById = {};',
+      '  for (var i = 0; i < rows.length; i++) {',
+      '    if (rows[i][0]) rowIndexById[String(rows[i][0])] = i;',
+      '  }',
+      '  var now = new Date().toISOString();',
+      '  for (var j = 0; j < items.length; j++) {',
+      '    var obj = items[j];',
+      '    if (!obj || !obj.id) continue;',
+      '    if (obj.imageDataUrl) delete obj.imageDataUrl;',
+      '    var idStr = String(obj.id);',
+      '    var jsonStr = JSON.stringify(obj);',
+      '    if (jsonStr.length > 48000) {',
+      '      throw new Error("データサイズ超過(" + idStr + "): " + jsonStr.length + "文字");',
+      '    }',
+      '    if (rowIndexById.hasOwnProperty(idStr)) {',
+      '      var idx = rowIndexById[idStr];',
+      '      rows[idx] = [idStr, jsonStr, now];',
+      '    } else {',
+      '      rowIndexById[idStr] = rows.length;',
+      '      rows.push([idStr, jsonStr, now]);',
+      '    }',
+      '  }',
+      '  if (rows.length > 0) {',
+      '    sh.getRange(2, 1, rows.length, 3).setValues(rows);',
+      '  }',
+      '}',
+      '',
+      'function deleteByIds_(sheetName, idSet) {',
+      '  var sh = getOrCreateSheet_(sheetName);',
+      '  var lastRow = sh.getLastRow();',
+      '  if (lastRow < 2) return;',
+      '  var ids = sh.getRange(2, 1, lastRow - 1, 1).getValues();',
+      '  for (var i = ids.length - 1; i >= 0; i--) {',
+      '    if (idSet[String(ids[i][0])]) {',
+      '      sh.deleteRow(i + 2);',
+      '    }',
+      '  }',
+      '}',
+      '',
+      'function doGet(e) {',
+      '  var data = {',
+      '    ok: true,',
+      '    tournaments: readAllRows_("tournaments"),',
+      '    matches: readAllRows_("matches"),',
+      '    updatedAt: new Date().toISOString()',
+      '  };',
+      '  return ContentService.createTextOutput(JSON.stringify(data))',
+      '    .setMimeType(ContentService.MimeType.JSON);',
+      '}',
+      '',
+      'function doPost(e) {',
+      '  var lock = LockService.getScriptLock();',
+      '  lock.waitLock(20000);',
+      '  try {',
+      '    var body = JSON.parse(e.postData.contents);',
+      '    var action = body.action;',
+      '    if (action === "saveTournament" && body.tournament) {',
+      '      upsertRows_("tournaments", [body.tournament]);',
+      '    } else if (action === "deleteTournament" && body.tournamentId) {',
+      '      var delT = {}; delT[String(body.tournamentId)] = true;',
+      '      deleteByIds_("tournaments", delT);',
+      '      var allM = readAllRows_("matches");',
+      '      var delM = {};',
+      '      for (var i = 0; i < allM.length; i++) {',
+      '        if (allM[i].tournamentId === body.tournamentId) delM[String(allM[i].id)] = true;',
+      '      }',
+      '      deleteByIds_("matches", delM);',
+      '    } else if (action === "saveMatches" && body.matches) {',
+      '      upsertRows_("matches", body.matches);',
+      '    } else if (action === "deleteMatch" && body.matchId) {',
+      '      var dm = {}; dm[String(body.matchId)] = true;',
+      '      deleteByIds_("matches", dm);',
+      '    } else if (action === "syncAll") {',
+      '      if (body.tournaments) upsertRows_("tournaments", body.tournaments);',
+      '      if (body.matches) upsertRows_("matches", body.matches);',
+      '    }',
+      '    return ContentService.createTextOutput(JSON.stringify({ ok: true }))',
+      '      .setMimeType(ContentService.MimeType.JSON);',
+      '  } catch (err) {',
+      '    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))',
+      '      .setMimeType(ContentService.MimeType.JSON);',
+      '  } finally {',
+      '    lock.releaseLock();',
+      '  }',
+      '}'
+    ].join('\n');
 
     window.switchBackendTab = function(mode) {
       const isGas = mode === 'gas';
@@ -1761,7 +1783,7 @@ function doPost(e) {
       ta.select();
       try {
         document.execCommand('copy');
-        showToast('Google Apps Script（Code.gs）をコピーしました！スプレッドシートのApps Scriptへ貼り付けてください');
+        showToast('最新版の Google Apps Script（Code.gs）をコピーしました！');
       } catch (e) {
         showToast('コピーに失敗しました', 'error');
       }
@@ -1812,7 +1834,7 @@ function doPost(e) {
 
       if (badge) {
         if (isConnectedGas) {
-          badge.textContent = 'Googleスプレッドシート連携中（Firebase不要）';
+          badge.textContent = 'Googleスプレッドシート連携中（8秒自動同期）';
           badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-omni-100 text-omni-800 self-start sm:self-center';
         } else if (isConnectedFb) {
           badge.textContent = `Firebase同期有効 (${cfg.projectId || '接続済'})`;
@@ -1844,7 +1866,8 @@ function doPost(e) {
       }
       localStorage.setItem(LS_GAS_URL_KEY, url);
       if (rawKey) localStorage.setItem(LS_GEMINI_KEY, rawKey);
-      showToast('Googleスプレッドシート連携を保存しました。接続テストを開始します...', 'info');
+      else localStorage.removeItem(LS_GEMINI_KEY);
+      showToast('設定を保存しました。再接続しています...', 'info');
       setTimeout(() => window.location.reload(), 500);
     };
 
@@ -1875,11 +1898,11 @@ function doPost(e) {
     };
 
     window.clearCloudConfig = function() {
-      showConfirm('クラウド連携の解除', 'ブラウザに保存された Googleスプレッドシート / Firebase / Gemini API 設定を解除しますか？', () => {
+      showConfirm('保存設定の解除', 'ブラウザに保存された設定・Gemini APIキーを解除しますか？（※HTML本体に埋め込まれたデプロイURLは引き続き有効です）', () => {
         localStorage.removeItem(LS_GAS_URL_KEY);
         localStorage.removeItem(LS_FIREBASE_KEY);
         localStorage.removeItem(LS_GEMINI_KEY);
-        showToast('連携設定を解除しました', 'info');
+        showToast('ブラウザ保存の設定を解除しました', 'info');
         setTimeout(() => window.location.reload(), 400);
       });
     };
@@ -1929,7 +1952,7 @@ function doPost(e) {
       a.download = 'index.html';
       a.click();
       URL.revokeObjectURL(url);
-      showToast('設定埋め込み済みの本番用 index.html をダウンロードしました！サーバーへアップロードして公開できます');
+      showToast('設定埋め込み済みの本番用 index.html をダウンロードしました！GitHubにアップロードしてください');
     };
 
     // ==================== グローバル状態管理 ====================
@@ -1941,6 +1964,8 @@ function doPost(e) {
     let useGasStorage = false;
     let activeGasUrl = "";
     let gasPollingTimer = null;
+    let isGasFetching = false;
+    let lastLocalWriteAt = 0;
     let tournaments = [];
     let matches = [];
     let currentTournamentId = null;
@@ -1999,7 +2024,9 @@ function doPost(e) {
     function setSyncStatus(mode, text) {
       const dot = document.getElementById('syncDot');
       const label = document.getElementById('syncStatusText');
+      const mLabel = document.getElementById('mobileSyncStatusText');
       if (label) label.textContent = text;
+      if (mLabel) mLabel.textContent = text;
       if (dot) {
         dot.className = 'w-2 h-2 rounded-full ' + (
           mode === 'connected' ? 'bg-limeaccent-400' :
@@ -2009,36 +2036,85 @@ function doPost(e) {
       }
     }
 
-    function updatePublicTimestamp() {
+    function updatePublicTimestamp(suffix = '') {
       const el = document.getElementById('publicLastUpdatedText');
       if (!el) return;
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
       const ss = String(now.getSeconds()).padStart(2, '0');
-      el.textContent = `最終更新 ${hh}:${mm}:${ss}`;
+      el.textContent = `最終更新 ${hh}:${mm}:${ss}${suffix ? ' ' + suffix : ''}`;
     }
 
-    async function fetchFromGas(silent = false) {
+    // スプレッドシート1セル上限(50,000文字)回避のため大容量画像を除外した軽量コピーを作成
+    function stripHeavyFieldsForGas(matchObj) {
+      if (!matchObj || typeof matchObj !== 'object') return matchObj;
+      const clone = { ...matchObj };
+      if (clone.imageDataUrl) {
+        delete clone.imageDataUrl;
+      }
+      return clone;
+    }
+
+    // スプレッドシート取得時にローカルで保持していたスコアシート画像を失わないようマージ
+    function mergeLocalImages(remoteMatches) {
+      const localImgMap = {};
+      matches.forEach(m => {
+        if (m && m.id && m.imageDataUrl) localImgMap[m.id] = m.imageDataUrl;
+      });
+      return remoteMatches.map(m => {
+        if (m && !m.imageDataUrl && localImgMap[m.id]) {
+          return { ...m, imageDataUrl: localImgMap[m.id] };
+        }
+        return m;
+      });
+    }
+
+    function showGasDiag(text) {
+      const box = document.getElementById('gasDiagnosticBox');
+      if (!box) return;
+      box.textContent = text;
+      box.classList.remove('hidden');
+    }
+
+    async function fetchFromGas(silent = false, force = false) {
       if (!activeGasUrl) return false;
+      // 書き込み直後(5秒間)は古いスプレッドシートデータでの巻き戻しを防止
+      if (!force && Date.now() - lastLocalWriteAt < 5000) return true;
+      if (isGasFetching) return false;
+      isGasFetching = true;
+
       try {
-        const res = await fetch(activeGasUrl + (activeGasUrl.includes('?') ? '&' : '?') + '_ts=' + Date.now(), {
+        const sep = activeGasUrl.includes('?') ? '&' : '?';
+        const url = `${activeGasUrl}${sep}_ts=${Date.now()}`;
+        const res = await fetch(url, {
           method: 'GET',
-          redirect: 'follow'
+          redirect: 'follow',
+          cache: 'no-store'
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error('JSON以外の応答が返りました（GASのアクセス権限が「全員」か確認してください）');
+        }
         if (data && data.ok) {
-          tournaments = Array.isArray(data.tournaments) ? data.tournaments : [];
-          matches = Array.isArray(data.matches) ? data.matches : [];
+          const remoteTours = Array.isArray(data.tournaments) ? data.tournaments : [];
+          const remoteMatches = Array.isArray(data.matches) ? data.matches : [];
+          tournaments = remoteTours.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+          matches = mergeLocalImages(remoteMatches);
+
           if (initialUrlTourId && tournaments.some(t => t.id === initialUrlTourId)) {
             currentTournamentId = initialUrlTourId;
           } else if (!currentTournamentId || !tournaments.some(t => t.id === currentTournamentId)) {
             currentTournamentId = tournaments[0]?.id || null;
           }
           saveLocalSnapshot();
-          setSyncStatus('connected', 'スプレッドシート同期中');
-          updatePublicTimestamp();
+          setSyncStatus('connected', `シート同期中 (${matches.length}試合)`);
+          updatePublicTimestamp(`(${matches.length}試合)`);
+
           if (tournaments.length === 0 && !isPublicView && !initialSeedChecked) {
             initialSeedChecked = true;
             await seedSampleTournament(true);
@@ -2050,35 +2126,126 @@ function doPost(e) {
         throw new Error(data?.error || 'Invalid GAS response');
       } catch (err) {
         console.error('GAS fetch error:', err);
-        if (!silent) showToast('スプレッドシートからの取得に失敗しました: ' + err.message, 'error');
+        if (!silent) showToast('スプレッドシート取得エラー: ' + err.message, 'error');
         setSyncStatus('error', 'GAS接続エラー');
+        updatePublicTimestamp('(同期エラー)');
         return false;
+      } finally {
+        isGasFetching = false;
       }
     }
 
     async function postToGas(payload) {
       if (!activeGasUrl) return false;
+      lastLocalWriteAt = Date.now();
+      setSyncStatus('loading', 'スプレッドシート送信中...');
+
       try {
-        await fetch(activeGasUrl, {
+        const bodyStr = JSON.stringify(payload);
+        // まずは通常CORS POSTでサーバー応答({ ok: true/false })を検知
+        const res = await fetch(activeGasUrl, {
           method: 'POST',
-          mode: 'no-cors',
+          redirect: 'follow',
+          cache: 'no-store',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
+          body: bodyStr
         });
-        updatePublicTimestamp();
+        const text = await res.text();
+        let data = null;
+        try { data = JSON.parse(text); } catch (e) {}
+        if (data && data.ok === false) {
+          throw new Error(data.error || 'GAS側で保存エラー');
+        }
+        setSyncStatus('connected', `シート保存完了 (${matches.length}試合)`);
+        updatePublicTimestamp('(送信済)');
         return true;
       } catch (err) {
-        console.error('GAS post error:', err);
-        showToast('スプレッドシートへの送信に失敗しました', 'error');
-        return false;
+        // 一部ブラウザ環境でCORS応答読取のみ拒否される場合は no-cors でフォールバック送信
+        console.warn('GAS normal POST failed, trying no-cors fallback:', err);
+        try {
+          await fetch(activeGasUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            cache: 'no-store',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          setSyncStatus('connected', `シート送信済 (${matches.length}試合)`);
+          updatePublicTimestamp('(送信済)');
+          return true;
+        } catch (err2) {
+          console.error('GAS post fallback error:', err2);
+          setSyncStatus('error', 'シート送信失敗');
+          showToast('スプレッドシート送信失敗: ' + err.message, 'error');
+          return false;
+        }
       }
     }
 
+    window.testGasConnection = async function() {
+      const url = document.getElementById('gasEndpointInput')?.value?.trim() || activeGasUrl;
+      if (!url) {
+        showToast('GAS URLが入力されていません', 'error');
+        return;
+      }
+      showGasDiag('スプレッドシートへ接続テスト中...\nURL: ' + url);
+      try {
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + '_ts=' + Date.now(), {
+          method: 'GET',
+          redirect: 'follow',
+          cache: 'no-store'
+        });
+        const raw = await res.text();
+        const data = JSON.parse(raw);
+        if (data && data.ok) {
+          const msg = `✅ 接続成功！\n大会数: ${data.tournaments?.length || 0} 件\n試合数: ${data.matches?.length || 0} 件\nシート更新時刻: ${data.updatedAt || '-'}`;
+          showGasDiag(msg);
+          showToast(`接続OK！大会${data.tournaments?.length || 0}件 / 試合${data.matches?.length || 0}件`);
+        } else {
+          throw new Error(data?.error || '不正なレスポンス');
+        }
+      } catch (err) {
+        showGasDiag(`❌ 接続エラー:\n${err.message}\n\n【確認事項】\n1. GASデプロイのアクセスが「全員」になっているか\n2. URL末尾が /exec で終わっているか\n3. 最新コードを「新バージョン」で再デプロイしたか`);
+        showToast('接続テスト失敗: ' + err.message, 'error');
+      }
+    };
+
+    window.pushAllLocalToGas = async function() {
+      if (!activeGasUrl) {
+        showToast('GAS URLが設定されていません', 'error');
+        return;
+      }
+      if (tournaments.length === 0) {
+        showToast('送信する大会データがありません', 'info');
+        return;
+      }
+      showGasDiag(`全データをスプレッドシートへ送信中...\n大会: ${tournaments.length}件 / 試合: ${matches.length}件`);
+      let ok = true;
+      for (const tour of tournaments) {
+        const r = await postToGas({ action: 'saveTournament', tournament: tour });
+        if (!r) ok = false;
+      }
+      const cleanMatches = matches.map(stripHeavyFieldsForGas);
+      const chunkSize = 25;
+      for (let i = 0; i < cleanMatches.length; i += chunkSize) {
+        const chunk = cleanMatches.slice(i, i + chunkSize);
+        const r = await postToGas({ action: 'saveMatches', matches: chunk });
+        if (!r) ok = false;
+      }
+      if (ok) {
+        showGasDiag(`✅ 全データ送信完了！\n大会: ${tournaments.length}件 / 試合: ${cleanMatches.length}件（画像データは上限回避のため除外）\nスマホ画面をリロードまたは8秒お待ちください。`);
+        showToast('現在の全データをスプレッドシートへ同期しました！');
+        setTimeout(() => fetchFromGas(true, true), 1500);
+      } else {
+        showGasDiag('⚠️ 一部のデータ送信に失敗しました。接続テストをご確認ください。');
+      }
+    };
+
     window.refreshLiveData = async function() {
       if (useGasStorage && activeGasUrl) {
-        showToast('最新データを取得しています...', 'info');
-        const ok = await fetchFromGas(false);
-        if (ok) showToast('最新結果に更新しました');
+        showToast('スプレッドシートから最新データを取得しています...', 'info');
+        const ok = await fetchFromGas(false, true);
+        if (ok) showToast(`最新結果に更新しました（${matches.length}試合）`);
       } else if (useCloudStorage) {
         renderAll();
         updatePublicTimestamp();
@@ -2184,7 +2351,7 @@ function doPost(e) {
 
       if (useGasStorage && activeGasUrl) {
         renderAll();
-        await postToGas({ action: 'saveMatches', matches: [match] });
+        await postToGas({ action: 'saveMatches', matches: [stripHeavyFieldsForGas(match)] });
       } else if (useCloudStorage && currentUser && db) {
         await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'softcourt_sheet_matches', match.id), match);
       } else {
@@ -2203,7 +2370,11 @@ function doPost(e) {
 
       if (useGasStorage && activeGasUrl) {
         renderAll();
-        await postToGas({ action: 'saveMatches', matches: list });
+        const cleaned = list.map(stripHeavyFieldsForGas);
+        const chunkSize = 25;
+        for (let i = 0; i < cleaned.length; i += chunkSize) {
+          await postToGas({ action: 'saveMatches', matches: cleaned.slice(i, i + chunkSize) });
+        }
       } else if (useCloudStorage && currentUser && db) {
         for (const match of list) {
           await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'softcourt_sheet_matches', match.id), match);
@@ -2290,7 +2461,6 @@ function doPost(e) {
       let remA = a;
       let remB = b;
       for (let i = 0; i < total; i++) {
-        // 最後の1点は勝者へ、それ以外は交互に自然な展開を作る
         let pickA = false;
         if (i === total - 1) {
           pickA = a >= b ? (remA > 0) : (remB <= 0);
@@ -2353,20 +2523,10 @@ function doPost(e) {
       }
     }
 
-    function getRoundNameByRemaining(matchesInRound) {
-      if (matchesInRound === 1) return '決勝';
-      if (matchesInRound === 2) return '準決勝';
-      if (matchesInRound === 4) return '準々決勝';
-      if (matchesInRound === 8) return '3回戦';
-      if (matchesInRound === 16) return '2回戦';
-      return '1回戦';
-    }
-
     function getRoundLabelsForDraw(drawSize) {
       const rounds = Math.log2(drawSize);
       const list = [];
       for (let r = 1; r <= rounds; r++) {
-        const count = drawSize / Math.pow(2, r);
         if (drawSize === 8) {
           list.push(r === 1 ? '1回戦' : r === 2 ? '準決勝' : '決勝');
         } else if (drawSize === 16) {
@@ -2434,7 +2594,6 @@ function doPost(e) {
         }
       }
 
-      // 3位決定戦（8ドロー時はM-08、64ドロー時はM-64）
       const thirdCode = 'M-' + String(matchSeq).padStart(2, '0');
       created.push({
         id: `${tour.id}_${thirdCode}`,
@@ -2545,7 +2704,6 @@ function doPost(e) {
         m.duration = opts.duration || '28';
       }
 
-      // 1回戦 (M-01〜M-04)
       applyScore(bracket[0], pairs[0], pairs[1], [
         { a: 4, b: 1 }, { a: 4, b: 2 }, { a: 2, b: 4 }, { a: 4, b: 1 }, { a: 4, b: 2 }
       ], 'A', 'completed', { startTime: '09:15', endTime: '09:42', duration: '27' });
@@ -2562,7 +2720,6 @@ function doPost(e) {
         { a: 2, b: 4 }, { a: 4, b: 1 }, { a: 1, b: 4 }, { a: 4, b: 2 }, { a: 2, b: 4 }, { a: 3, b: 5 }
       ], 'B', 'completed', { startTime: '09:20', endTime: '09:51', duration: '31' });
 
-      // 準決勝 (M-05, M-06)
       applyScore(bracket[4], pairs[0], pairs[2], [
         { a: 4, b: 1 }, { a: 2, b: 4 }, { a: 4, b: 2 }, { a: 4, b: 1 }, { a: 4, b: 2 }
       ], 'A', 'completed', { startTime: '10:15', endTime: '10:44', duration: '29' });
@@ -2571,13 +2728,11 @@ function doPost(e) {
         { a: 4, b: 2 }, { a: 1, b: 4 }, { a: 4, b: 1 }, { a: 2, b: 4 }, { a: 2, b: 4 }, { a: 1, b: 4 }
       ], 'B', 'inspect_wait', { startTime: '10:15', endTime: '10:48', duration: '33' });
 
-      // 決勝 (M-07: 進行中)
       bracket[6].pairA = { ...bracket[6].pairA, ...pairs[0] };
       bracket[6].pairB = { ...bracket[6].pairB, ...pairs[7] };
       bracket[6].status = 'in_progress';
       bracket[6].court = '第1コート';
 
-      // 3位決定戦 (M-08: ファイナル 7-5 決着)
       applyScore(bracket[7], pairs[2], pairs[4], [
         { a: 4, b: 1 }, { a: 2, b: 4 }, { a: 4, b: 2 }, { a: 3, b: 5 }, { a: 4, b: 1 }, { a: 2, b: 4 }, { a: 7, b: 5, isFinal: true }
       ], 'A', 'completed', { startTime: '11:05', endTime: '11:46', duration: '41' });
@@ -2642,7 +2797,6 @@ function doPost(e) {
         }
       }
 
-      // M-01に1ポイント詳細付きファイナル(9-7)サンプル結果を投入
       const m01 = bracket[0];
       const m01Games = [
         { a: 4, b: 1 }, { a: 4, b: 1 }, { a: 3, b: 5 }, { a: 2, b: 4 }, { a: 2, b: 4 }, { a: 4, b: 1 }, { a: 9, b: 7, isFinal: true }
@@ -2666,7 +2820,6 @@ function doPost(e) {
       m01.hqInspect = true;
       m01.hqRecord = true;
 
-      // 2回戦へM-01勝者とBYEシードを進出
       const r2Start = 32;
       bracket[r2Start].pairA = { ...bracket[r2Start].pairA, ...m01.pairA };
       for (let i = 1; i < 32; i++) {
@@ -2705,7 +2858,6 @@ function doPost(e) {
       const losePair = savedMatch.winner === 'A' ? savedMatch.pairB : savedMatch.pairA;
       const updates = [];
 
-      // 次ラウンドへ勝者を進出
       if (savedMatch.nextRoundIndex && savedMatch.nextSlotIndex) {
         const nextMatch = tourMatches.find(
           m => !m.isThirdPlace && m.roundIndex === savedMatch.nextRoundIndex && m.slotIndex === savedMatch.nextSlotIndex
@@ -2725,7 +2877,6 @@ function doPost(e) {
         }
       }
 
-      // 準決勝敗者を3位決定戦へ自動配置
       if (savedMatch.round === '準決勝') {
         const thirdMatch = tourMatches.find(m => m.isThirdPlace || m.round === '3位決定戦');
         if (thirdMatch) {
@@ -2764,7 +2915,7 @@ function doPost(e) {
       const drawDesc = document.getElementById('drawSubDesc');
       if (drawDesc) {
         drawDesc.textContent = isPublicView
-          ? '各試合カードをクリックすると、1ポイントずつの得点経過・詳細スコアを確認できます。'
+          ? '各試合カードをクリックすると、1ポイントずつの得点経過・詳細スコアを確認できます（8秒自動更新）。'
           : 'カードをクリックすると「個人戦 採点表」が開きます。勝者確定で次ラウンドへ自動進出します（最大64ドロー対応）。';
       }
       if (isPublicView && (currentTab === 'scanner' || currentTab === 'settings')) {
@@ -2844,7 +2995,7 @@ function doPost(e) {
 
     function renderTournamentSelectors() {
       const html = tournaments.length === 0
-        ? '<option value="">大会がありません</option>'
+        ? '<option value="">大会データ待機中...</option>'
         : tournaments.map(t => `<option value="${escapeHtml(t.id)}" ${t.id === currentTournamentId ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('');
       const s1 = document.getElementById('sidebarTournamentSelect');
       const s2 = document.getElementById('mobileTournamentSelect');
@@ -2856,7 +3007,7 @@ function doPost(e) {
       const tour = getCurrentTournament();
       if (!tour) {
         const nameEl = document.getElementById('headerTournamentName');
-        if (nameEl) nameEl.textContent = '大会が未登録です';
+        if (nameEl) nameEl.textContent = isPublicView ? '大会データを待機中です（本部更新後に表示されます）' : '大会が未登録です';
         return;
       }
       const drawSize = getDrawSize(tour);
@@ -2908,7 +3059,10 @@ function doPost(e) {
       const container = document.getElementById('matchListContainer');
       if (!container) return;
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500 text-sm">条件に一致する試合がありません</div>`;
+        const emptyMsg = tournaments.length === 0
+          ? 'スプレッドシートからの大会データを待機しています。「最新同期」を押すか、本部画面からデータを登録してください。'
+          : '条件に一致する試合がありません';
+        container.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500 text-sm">${emptyMsg}</div>`;
         return;
       }
 
@@ -3014,14 +3168,18 @@ function doPost(e) {
       const thirdContainer = document.getElementById('thirdPlaceContainer');
       const blockBar = document.getElementById('drawBlockBar');
       const titleEl = document.getElementById('drawTitleText');
-      if (!tour || !container) return;
+      if (!container) return;
+      if (!tour) {
+        container.innerHTML = '<div class="py-12 text-center text-sm text-slate-400">スプレッドシートからの大会データを待機中です...</div>';
+        if (thirdContainer) thirdContainer.innerHTML = '';
+        return;
+      }
 
       const drawSize = getDrawSize(tour);
       const totalRounds = Math.log2(drawSize);
       const roundLabels = getRoundLabelsForDraw(drawSize);
       if (titleEl) titleEl.textContent = `トーナメント表（${drawSize}ドロー）`;
 
-      // ブロック切替ボタン描画
       if (blockBar) {
         if (drawSize >= 16) {
           const blocks = drawSize === 64
@@ -3061,7 +3219,6 @@ function doPost(e) {
       const tourMatches = getCurrentTourMatches();
       const mainMatches = tourMatches.filter(m => !m.isThirdPlace && m.round !== '3位決定戦');
 
-      // 表示するラウンド・スロット範囲を計算
       let startRound = 1;
       let endRound = totalRounds;
       let slotFilterFn = () => true;
@@ -3070,8 +3227,8 @@ function doPost(e) {
         startRound = Math.max(1, totalRounds - 2);
       } else if (['A', 'B', 'C', 'D'].includes(currentDrawBlock) && drawSize >= 32) {
         const blockIdx = ['A', 'B', 'C', 'D'].indexOf(currentDrawBlock);
-        const r1MatchesPerBlock = 8; // 16枠 = 8試合
-        endRound = Math.min(totalRounds, 4); // 16枠の勝者まで (16->8->4->2->1)
+        const r1MatchesPerBlock = 8;
+        endRound = Math.min(totalRounds, 4);
         slotFilterFn = (r, slotIdx) => {
           const factor = Math.pow(2, r - 1);
           const minSlot = Math.floor((blockIdx * r1MatchesPerBlock) / factor) + 1;
@@ -3105,7 +3262,6 @@ function doPost(e) {
 
       container.innerHTML = `<div class="flex gap-4 items-stretch">${colsHtml}</div>`;
 
-      // 3位決定戦
       if (thirdContainer) {
         const thirdM = tourMatches.find(m => m.isThirdPlace || m.round === '3位決定戦');
         if (thirdM) {
@@ -3252,7 +3408,6 @@ function doPost(e) {
             `;
           }).join('');
 
-      // ファイナル専用タイムライン
       const finalGame = games[8];
       const finalSeq = buildPointSequence(finalGame);
       let finalTimelineHtml = '';
@@ -3356,7 +3511,6 @@ function doPost(e) {
         else cumB++;
         seq.push({ winA, cumA, cumB });
       }
-      // マーク未記入だが得点だけ入っている場合は補完
       if (seq.length === 0 && (g.ptsA > 0 || g.ptsB > 0)) {
         const gen = buildMarksFromPoints(g.ptsA, g.ptsB, g.label === '-F-');
         return buildPointSequence({ ...g, marksA: gen.marksA, marksB: gen.marksB });
@@ -3450,7 +3604,6 @@ function doPost(e) {
         badge.textContent = (f.ptsA > 0 || f.ptsB > 0) ? `F: ${f.ptsA}-${f.ptsB}` : 'F: 未突入';
       }
 
-      // ファイナル自動検算バー (scanner)
       if (prefix === 'scan') {
         const bar = document.getElementById('scanFinalCheckBar');
         if (bar) {
@@ -3774,12 +3927,10 @@ function doPost(e) {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // 外枠
       ctx.strokeStyle = '#1e293b';
       ctx.lineWidth = 3;
       ctx.strokeRect(36, 36, 1028, 1408);
 
-      // タイトル
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 34px "Noto Sans JP", sans-serif';
       ctx.textAlign = 'center';
@@ -3788,7 +3939,6 @@ function doPost(e) {
       ctx.textAlign = 'right';
       ctx.fillText('静岡県高等学校体育連盟', 1040, 88);
 
-      // ヘッダー情報
       ctx.textAlign = 'left';
       ctx.strokeStyle = '#475569';
       ctx.lineWidth = 1.5;
@@ -3799,7 +3949,6 @@ function doPost(e) {
       ctx.fillText(`開始 ${s.start}  終了 ${s.end}  (${s.dur}分)`, 640, 150);
       ctx.fillText(`正審: ${s.umpMain}    副審: ${s.umpSub}    線審: ${s.line1} / ${s.line2}`, 72, 198);
 
-      // 左右ペア枠
       ctx.strokeRect(52, 248, 488, 142);
       ctx.strokeRect(560, 248, 488, 142);
       ctx.fillStyle = '#0f172a';
@@ -3818,7 +3967,6 @@ function doPost(e) {
       ctx.fillText(`プレーヤー A: ${s.pB.p1}`, 578, 330);
       ctx.fillText(`プレーヤー B: ${s.pB.p2}`, 578, 370);
 
-      // ゲームスコア表 (-1- 〜 -8-, -F-)
       const startY = 416;
       const rowH = 74;
       ctx.strokeStyle = '#334155';
@@ -3845,7 +3993,6 @@ function doPost(e) {
         ctx.fillRect(52, y, 996, rowH);
         ctx.strokeStyle = '#475569';
         ctx.strokeRect(52, y, 996, rowH);
-        // 縦線
         [112, 495, 605, 988].forEach(x => {
           ctx.beginPath();
           ctx.moveTo(x, y);
@@ -3878,7 +4025,6 @@ function doPost(e) {
         }
       }
 
-      // 下部: 警告・勝者サイン・本部欄
       const footY = startY + 40 + 9 * rowH + 24;
       ctx.strokeStyle = '#334155';
       ctx.strokeRect(52, footY, 996, 130);
@@ -3894,7 +4040,6 @@ function doPost(e) {
 
       setScannerPreview(canvas.toDataURL('image/jpeg', 0.92));
 
-      // M-08 / M-07 へのターゲット自動選択
       const tourMatches = getCurrentTourMatches();
       const targetCode = type === 1 ? 'M-08' : type === 2 ? 'M-07' : 'M-01';
       const targetMatch = tourMatches.find(m => m.matchCode === targetCode);
@@ -3910,13 +4055,17 @@ function doPost(e) {
         showToast('先にスコアシート画像またはPDFを選択してください', 'error');
         return;
       }
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) {
+        showToast('先に「大会設定・公開設定」で Gemini API キーを入力・保存してください', 'error');
+        return;
+      }
       const btn = document.getElementById('analyzeBtn');
       const loading = document.getElementById('aiLoadingBox');
       if (btn) btn.disabled = true;
       if (loading) loading.classList.remove('hidden');
 
       try {
-        const apiKey = getGeminiApiKey();
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${encodeURIComponent(apiKey)}`;
         const base64Data = currentImageBase64.split(',')[1];
         const mimeType = currentImageBase64.startsWith('data:image/png') ? 'image/png' : 'image/jpeg';
@@ -4004,7 +4153,6 @@ function doPost(e) {
         const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
         const d = safeParseJson(rawText);
 
-        // フォームへ反映
         const setVal = (id, v) => {
           const el = document.getElementById(id);
           if (el && v !== undefined && v !== null) el.value = String(v);
@@ -4047,7 +4195,6 @@ function doPost(e) {
         setChk('scanWarnBR', d.warnBR);
         setVal('scanNotesB', d.notesB || '');
 
-        // ゲーム配列とファイナル詳細を反映
         const mergedGames = ensureGamesArray(d.games || []);
         gridState.scan = mergedGames;
         if (d.finalDetail) {
@@ -4141,7 +4288,6 @@ function doPost(e) {
       if (showNotify) showToast(`ファイナル再カウント完了: F ${f.ptsA}-${f.ptsB}`);
     }
 
-    // -F- 拡大精査クロップパネル
     window.toggleFinalCropPanel = function() {
       if (!currentImageBase64) {
         showToast('先にスコアシート画像またはPDFを読み込んでください', 'info');
@@ -4180,11 +4326,15 @@ function doPost(e) {
     window.analyzeFinalOnlyWithAI = async function() {
       const canvas = document.getElementById('finalCropCanvas');
       if (!canvas || !currentImageBase64) return;
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) {
+        showToast('先に「大会設定・公開設定」で Gemini API キーを入力・保存してください', 'error');
+        return;
+      }
       const btn = document.getElementById('reanalyzeFinalBtn');
       if (btn) btn.disabled = true;
       try {
         const croppedBase64 = canvas.toDataURL('image/jpeg', 0.94).split(',')[1];
-        const apiKey = getGeminiApiKey();
         const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${encodeURIComponent(apiKey)}`;
 
         const prompt = `これはソフトテニス個人戦採点表の「-F-（ファイナルゲーム）」欄を拡大した画像です。
@@ -4318,7 +4468,7 @@ function doPost(e) {
 
       await saveMatchData(matchObj);
       await propagateMatchWinner(matchObj);
-      showToast(`${matchObj.matchCode} の採点表結果を反映しました！`);
+      showToast(`${matchObj.matchCode} の採点表結果をスプレッドシートへ保存しました！`);
       switchTab('dashboard');
     };
 
@@ -4979,7 +5129,7 @@ function doPost(e) {
     window.downloadPublicStaticHtml = function() {
       const tour = getCurrentTournament();
       if (!tour) return;
-      const tourMatches = getCurrentTourMatches();
+      const tourMatches = getCurrentTourMatches().map(stripHeavyFieldsForGas);
       const payload = JSON.stringify({ tour, matches: tourMatches }).replace(/</g, '\\u003c');
       const staticHtml = `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
         <title>${escapeHtml(tour.name)} | 試合結果・ドロー速報</title>
@@ -5116,6 +5266,18 @@ function doPost(e) {
         document.getElementById(id)?.addEventListener('input', syncScannerHighlights);
       });
 
+      // スマホで画面復帰・別アプリからの戻り時に即座にスプレッドシート最新データを取得
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && useGasStorage && activeGasUrl) {
+          fetchFromGas(true, false);
+        }
+      });
+      window.addEventListener('focus', () => {
+        if (useGasStorage && activeGasUrl) {
+          fetchFromGas(true, false);
+        }
+      });
+
       const handleUpload = async (file) => {
         if (!file) return;
         try {
@@ -5150,16 +5312,20 @@ function doPost(e) {
         });
       }
 
-      // トーナメント表AI読込ファイル選択
       document.getElementById('drawAiFileInput')?.addEventListener('change', async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
+        const apiKey = getGeminiApiKey();
+        if (!apiKey) {
+          showToast('先に「大会設定・公開設定」で Gemini API キーを入力・保存してください', 'error');
+          e.target.value = '';
+          return;
+        }
         const loader = document.getElementById('drawAiLoading');
         if (loader) { loader.classList.remove('hidden'); loader.classList.add('flex'); }
         try {
           const dataUrl = await loadFileToDataUrl(file);
           const base64Data = dataUrl.split(',')[1];
-          const apiKey = getGeminiApiKey();
           const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${encodeURIComponent(apiKey)}`;
           const prompt = `ソフトテニスのトーナメント表（ドロー表）画像から、1回戦の枠をドロー番号順（上から下へ、最大64枠）に読み取り、JSONで返してください。シード不戦勝枠は { "isBye": true } としてください。
 形式: { "entries": [ { "no": "1", "p1": "氏名1", "p2": "氏名2", "club": "学校名", "isBye": false } ] }`;
@@ -5194,16 +5360,16 @@ function doPost(e) {
       applyPublicViewUI();
       switchTab(isPublicView ? 'draw' : 'dashboard');
 
-      // 1. Googleスプレッドシート(GAS) 連携を最優先チェック
+      // 1. Googleスプレッドシート(GAS) 連携を最優先チェック（デプロイID埋め込み済み）
       const gasUrl = getActiveGasUrl();
       if (gasUrl) {
         useGasStorage = true;
         activeGasUrl = gasUrl;
         setSyncStatus('loading', 'スプレッドシート接続中...');
         syncCloudConfigUI();
-        await fetchFromGas(true);
+        await fetchFromGas(true, true);
         if (gasPollingTimer) clearInterval(gasPollingTimer);
-        gasPollingTimer = setInterval(() => fetchFromGas(true), 15000);
+        gasPollingTimer = setInterval(() => fetchFromGas(true, false), 8000);
         return;
       }
 
